@@ -1,0 +1,16 @@
+dist/
+node_modules/
+.env*
+*.log
+.cache/
+workspace/
+artifacts/
+*.zip
+*.har
+*.png
+*.webp
+*.woff2
+*.otf
+*.ttf
+data/
+__pycache__/

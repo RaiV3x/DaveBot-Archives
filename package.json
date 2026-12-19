@@ -1,0 +1,23 @@
+{
+  "name": "davebot-archives",
+  "description": "DaveBot Archives · 世界计划国服活动档案",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/preview.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "html2canvas-pro": "2.6.8",
+    "lit-html": "3.3.3",
+    "lucide": "1.94.0",
+    "sharp": "0.35.6"
+  }
+}
