@@ -175,13 +175,15 @@ export function checkHistory(h,recordRef){
   check(!counters.size,'缺少小时采样');
 }
 export function checkSearch(row){
-  record(row,'count face file names uid');identity(row);
+  record(row,'count face file name names uid');identity(row);
+  check(row.name===undefined||text(row.name));
   check(file(row.file)&&names(row.names)&&count(row.count));
 }
 export function checkPlayer(p,ref){
   record(p,'face names records uid');identity(p);
   check(p.uid===ref.uid&&p.face===ref.face&&JSON.stringify(p.names)===JSON.stringify(ref.names)&&p.records.length>0,'玩家资料索引不匹配');
   check(ref.count===p.records.filter(r=>!r.chapter).length);
+  if(ref.name!==undefined)check(ref.name===p.records[0].name&&ref.face===p.records[0].face,'当前昵称与玩家图必须来自同一条记录');
   for(const r of p.records){
     record(r,'chapter end event face file frame name observed pt rank rounds start');
     check(mediaOrNone(r.frame));

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {firstDay,HOUR,year,date,time,filterEvents,playerMatches,dayRows,perHour,level,initialTab,
-  eventLink,recordLink,returnLink,bestName,selectedStats,recordSummary,observedTrend,scales,finalCutoffs,boundaryRanks} from '../src/model.js';
+  eventLink,recordLink,returnLink,bestName,formerNames,selectedStats,recordSummary,observedTrend,scales,finalCutoffs,boundaryRanks} from '../src/model.js';
 import {themeCSS} from '../scripts/theme.mjs';
 
 const start=Date.parse('2025-12-31T15:30:00Z');
@@ -111,13 +111,23 @@ test('cutoff statistics jump to their own row and other ranks still open the ful
   assert.deepEqual(selectedStats([{...stats[0],observed:[[1,30]]}],db.events,{rank:1}),[]);
 });
 
-test('blank nicknames use an unambiguous public label without contaminating search aliases',()=>{
+test('blank current names stay blank even if old names or a UID are available',()=>{
   const p={uid:'100000000000004321',names:[],face:null};
-  assert.equal(bestName(p),'玩家 · 4321');
+  assert.equal(bestName(p),'');
   assert.deepEqual(playerMatches([p],'4321'),[]);
   assert.deepEqual(playerMatches([p],p.uid),[p]);
-  assert.equal(bestName({...p,names:['　',' 公开昵称 ']}),' 公开昵称 ');
-  assert.equal(bestName({...p,records:[{name:'经核实的别名'}]}),'经核实的别名');
+  for(const name of ['', '  ', '　']){
+    const ref={...p,name,names:['曾用名']};
+    const profile={...p,records:[{name}],names:ref.names};
+    for(const player of [ref,profile]){
+      assert.equal(bestName(player),name);
+      assert.deepEqual(formerNames(player),['曾用名']);
+      assert.deepEqual(playerMatches([player],'曾用名'),[player]);
+    }
+  }
+  const named={...p,names:[' 当前昵称 ','旧昵称']};
+  assert.equal(bestName(named),' 当前昵称 ');
+  assert.deepEqual(formerNames(named),['旧昵称']);
 });
 test('return from a player preserves sample, cutoff and top 100 origins, never an arbitrary URL',()=>{
   const scope={id:0,top:100};

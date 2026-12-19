@@ -26,7 +26,7 @@ export function face(row,eager=false) {
 export function standing(db,row,eager=false) {
   const native=row.face&&db.common.rankSheet&&row.rank&&/^\d{1,11}$/.test(String(row.pt));
   return html`<span class="standing" role="img"
-    aria-label=${[row.rank?'第 '+number(row.rank)+' 名':'',row.name,row.pt==null?'暂无结榜记录':number(row.pt)+' PT'].filter(Boolean).join('，')}>
+    aria-label=${[row.rank?'第 '+number(row.rank)+' 名':'',row.name?.trim(),row.pt==null?'暂无结榜记录':number(row.pt)+' PT'].filter(Boolean).join('，')}>
     ${native?html`<span class="rank-art" aria-hidden="true" data-sheet=${file(db.common.rankSheet)}
       data-place=${row.rank} data-points=${row.pt} ${ref(watchArt)}></span>`:nothing}
     <span class="place ${row.rank>100?'border-place':''} ${row.rank>9999?'high':''}">
@@ -71,7 +71,7 @@ export function board(db,event,scope,rows,border=false) {
     </div>
     <div class="rank-rows">
       ${rows.map((r,i)=>r.uid?html`<a class="rank-row" id=${'rank-'+r.rank}
-            href=${recordLink(r.uid,event.id,scope.id,border?'borders':'top')} aria-label=${'第 '+r.rank+' 名 '+r.name+'，'+r.pt+' PT'}>${standing(db,r,i<5)}</a>`:
+            href=${recordLink(r.uid,event.id,scope.id,border?'borders':'top')} aria-label=${['第 '+r.rank+' 名',r.name?.trim(),r.pt+' PT'].filter(Boolean).join('，')}>${standing(db,r,i<5)}</a>`:
         html`<div class="rank-row" tabindex="-1" id=${'rank-'+r.rank}>${standing(db,r)}</div>`)}
     </div>
   </section>`;

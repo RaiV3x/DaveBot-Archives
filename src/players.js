@@ -1,6 +1,6 @@
 import {html,nothing,render,mount,get,param,icon,button,pic,scopeName,title,search,number,date,time,stamp,
   back,tools,metric,empty} from './ui.js';
-import {playerMatches,recordLink,returnLink,bestName,playerLink,recordSummary,dayRows,level,perHour,HOUR,monthDay,observedTrend} from './model.js';
+import {playerMatches,recordLink,returnLink,bestName,formerNames,playerLink,recordSummary,dayRows,level,perHour,HOUR,monthDay,observedTrend} from './model.js';
 import {face,standing} from './boards.js';
 import {trend} from './charts.js';
 
@@ -11,8 +11,11 @@ const playerOf=async(db,uid)=>{
 };
 const missing=()=>render(html`<div class="panel glass centered">
     ${empty('此玩家档案不可用','尚未收录或已经匿名化。','EyeOff')}<a href="/players/" class="soft">返回玩家查询</a></div>`,document.querySelector('#page'));
-function identityNote(p){
-  return (p.face?'榜单昵称为空':'当期采样未保存玩家资料')+'，以 UID 后四位区分。';
+function previousNames(p,paragraph=false){
+  const names=formerNames(p);
+  if(!names.length)return nothing;
+  const text='曾用名 · '+names.join('、');
+  return paragraph?html`<p class="muted">${text}</p>`:html`<span>${text}</span>`;
 }
 export async function searchPage(db){
   let q=history.state?.playerQuery||'',size=24;
@@ -33,7 +36,7 @@ export async function searchPage(db){
         ${rows.length?html`<div class="results">${rows.slice(0,size).map(p=>html`<a href=${playerLink(p.uid)}>
           ${face({...p,name:bestName(p)})}
           <div class="match-info"><strong>${bestName(p)}</strong><span>UID ${p.uid}</span>
-            ${p.names.length>1?html`<span>曾用名 · ${p.names.slice(1).join('、')}</span>`:nothing}
+            ${previousNames(p)}
           </div><span class="tag">${p.count} 期</span>${icon('ChevronRight')}</a>`)}</div>`:
           empty('未找到该玩家','请确认 UID 完整，或尝试更短的昵称关键词。','Search')}
         ${rows.length>size?html`<button class="soft load" @click=${()=>{size+=24;refresh()}}>显示更多</button>`:nothing}
@@ -55,8 +58,8 @@ export async function profilePage(db){
       <section class="panel glass player-heading">
         <div><span class="kicker">${icon('UsersRound')} 玩家档案</span>
           <h1>${bestName(p)}</h1><span class="muted uid">UID ${p.uid}</span>
-          ${!p.names.length?html`<p class="muted">${identityNote(p)}</p>`:nothing}
-          ${p.names.length>1?html`<p class="muted">曾用名 · ${p.names.slice(1).join('、')}</p>`:nothing}
+          ${!p.face&&!bestName(p)?html`<p class="muted">当期采样未保存玩家资料</p>`:nothing}
+          ${previousNames(p,true)}
         </div>${face({...p,name:bestName(p)},true)}
       </section>
       <section class="metrics glass">${metric('已收录期数',summary.entries)}${metric('正式结榜记录',summary.confirmed.length)}
@@ -145,7 +148,7 @@ export async function recordPage(db){
         </div>
         <div class="period-note">${scopeName(db,scope)} · ${stamp(r.start)} – ${stamp(r.end)}</div>
         <div class="rank-row">${standing(db,{...r,uid:p.uid,...sampled&&{rank:sampled[0],pt:sampled[1]}},true)}</div>
-        <div class="player-note">${!p.names.length?html`<span>${identityNote(r)}</span>`:nothing}${sampled?html`<span>前百快照 · ${date(scope.captured)} ${time(scope.captured,true)}</span>`:nothing}<span class="uid">UID ${p.uid}</span>${r.rounds!=null?html`<span>已记录 <b>${number(r.rounds)}</b> 次周回</span>`:nothing}</div>
+        <div class="player-note">${!r.face&&!r.name?html`<span>当期采样未保存玩家资料</span>`:nothing}${sampled?html`<span>前百快照 · ${date(scope.captured)} ${time(scope.captured,true)}</span>`:nothing}<span class="uid">UID ${p.uid}</span>${r.rounds!=null?html`<span>已记录 <b>${number(r.rounds)}</b> 次周回</span>`:nothing}</div>
       </section>
       <section class="panel glass heatmap">
         ${title('每小时周回数',tools('周回热力图-'+e.id,'.heatmap'))}

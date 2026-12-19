@@ -19,7 +19,9 @@ export function returnLink(event,scope,r,from){
   const tab=origins.includes(from)?from:fallback;
   return eventLink(event,tab,scope.id)+(tab==='stats'?'#samples':rank?'&rank='+rank:'');
 }
-export const bestName=p=>p.names.find(n=>n.trim())||p.records?.[0]?.name||'玩家 · '+p.uid.slice(-4);
+// Explicit blanks belong to the current record. Old names are searchable only.
+export const bestName=p=>p.name??p.records?.[0]?.name??p.names[0]??'';
+export const formerNames=p=>p.names.filter(n=>n.trim()&&n!==bestName(p));
 export const initialTab=scope=>scope.top||scope.captured?'top':scope.borders?'borders':'info';
 // The game returns the lower cutoffs separately. Fill the requested places
 // from a confirmed top 100 only. Never infer a cutoff from a sampled row.

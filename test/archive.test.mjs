@@ -41,6 +41,15 @@ test('no private fields in players and no numeric UID',()=>{
   checkPlayer(player,ref);
   player.records[0].profile={private:true};assert.throws(()=>checkPlayer(player,ref));
 });
+test('current blank nickname and face in search must match the latest record',()=>{
+  const ref={uid,name:'  ',count:1,names:['曾用名'],face:art,file:path};
+  const p={uid,names:ref.names,face:art,records:[{event:1,chapter:0,start,end,name:'  ',face:art,rank:34,pt:12}]};
+  checkSearch(ref);
+  checkPlayer(p,ref);
+  assert.throws(()=>checkSearch({...ref,name:34}));
+  assert.throws(()=>checkPlayer(p,{...ref,name:'曾用名'}));
+  assert.throws(()=>checkPlayer({...p,face:null},{...ref,face:null}));
+});
 test('anonymous standings contain only rank, score and the fixed placeholder',()=>{
   const row={rank:100,pt:120,name:'匿名玩家'},s={...slot,borders:1};
   const check=r=>checkBoard({...board,borders:[r]},s,new Set());
