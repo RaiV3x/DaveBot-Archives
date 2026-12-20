@@ -1,0 +1,51 @@
+:root[data-christmas]{
+  --paper:light-dark(#f2f7f4,#0a1715);
+  --veil:light-dark(#fbfffcde,#0d211eed);
+  --ink:light-dark(#142e29,#f5fbf7);
+  --muted:light-dark(#536961,#abc3b9);
+  --glass:light-dark(#ffffff,#152723);
+  --panel-solid:light-dark(#ffffff,#1d322d);
+  --control:light-dark(#ffffffeb,#253d36);
+  --teal:light-dark(#0c6a51,#82e4be);
+  --accent:light-dark(#ac2443,#c43150);
+  --aqua:light-dark(#e0f5ea,#214239);
+  --bright:light-dark(#16856b,#87ebc3);
+  --winter-gold:light-dark(#ffe0a66e,#f3be5714);
+  --winter-red:light-dark(#ac2443,#ff9ba8);
+  --winter-fir:light-dark(#b4e6cf75,#20765c3d);
+}
+[data-christmas] body{
+  background:radial-gradient(ellipse 55% 320px at 12% 30px,var(--winter-fir),transparent),
+    radial-gradient(ellipse 48% 360px at 91% 0,var(--winter-gold),transparent);
+}
+[data-christmas] .topbar nav a.active{color:var(--winter-red)}
+[data-christmas] .mast::before{
+  background:linear-gradient(90deg,var(--winter-fir),transparent 28%,transparent 76%,var(--winter-gold)),var(--veil);
+  border-bottom-color:light-dark(#a38a472e,#d6bf7633)
+}
+[data-christmas] .mast::after{
+  content:"";position:absolute;pointer-events:none;top:-2px;
+  right:calc((100% - min(1184px,91vw))/2 + 102px);width:min(17vw,209px);aspect-ratio:3;
+  background:url('./art/christmas-pine.webp') right top/contain no-repeat;
+}
+[data-christmas] .brand b{color:var(--teal)}
+[data-christmas] .brand strong{color:var(--ink)}
+[data-christmas] .logo{object-fit:contain}
+[data-christmas] .hero .primary{background:#ad2140;color:#fff}
+[data-christmas] .hero .primary:hover{background:#c42d4e}
+[data-christmas] .face{overflow:visible}
+[data-christmas] .face-alt{overflow:hidden}
+/* The player portrait occupies the first 112 x 112 of the 784 x 116 layer.
+   Keep the cap above the full-row frame, independent of the dark name mask. */
+[data-christmas] .face-atlas.ready~.portrait-cap{
+  position:absolute;pointer-events:none;z-index:2;
+  left:7.397959%;top:-17.241379%;width:8.163265%;aspect-ratio:10/7;
+  transform:scaleX(-1);
+  background:url('./art/christmas-hat.webp') center/contain no-repeat
+}
+@media(min-width:741px) and (max-width:1110px){
+  [data-christmas] .mast::after{display:none}
+}
+@media(max-width:740px){
+  [data-christmas] .mast::after{right:112px;top:0;width:clamp(0px,calc(100vw - 316px),162px)}
+}

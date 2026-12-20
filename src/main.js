@@ -1,4 +1,6 @@
-import {html,render,icon,button,empty,pic,file,fetchJSON,klass,nothing,stamp} from './ui.js';
+import {html,render,icon,button,empty,file,fetchJSON,klass,nothing,stamp} from './ui.js';
+import {observeChristmas} from './christmas.js';
+import winterLogo from './art/christmas-pot.webp';
 import {gallery} from './gallery.js';
 import {eventPage} from './event.js';
 import {searchPage,profilePage,recordPage} from './players.js';
@@ -21,13 +23,16 @@ function themeMenu(){
     <div class="menu glass">${themes.map(([key,name,id])=>html`<button aria-pressed=${pref===key} @click=${()=>use(key)}>
       ${icon(id,16)}${name}${pref===key?icon('Check',15):nothing}</button>`)}</div></details>`;
 }
+function logoURL(db){
+  return document.documentElement.hasAttribute('data-christmas')?winterLogo:file(db.common.brand);
+}
 function shell(db,path){
   const pages=[['/','活动画廊','Images'],['/players/','玩家查询','UsersRound'],['/stats/','历届统计','BarChart3'],['/about/','关于本站','Info']];
   const current=path.startsWith('/events/')?'/':['/player/','/record/'].includes(path)?'/players/':path;
   return html`<a class="skip" href="#page">跳到正文</a>
     <header class="mast"><div class="wrap topbar">
       <a href="/" class="brand" aria-label="DaveBot Archives 首页">
-        ${pic(db.common.brand,'','logo',true)}
+        <img class="logo" src=${logoURL(db)} alt="">
         <span><b>DaveBot <strong>Archives</strong></b><small>世界计划国服活动档案</small></span>
       </a>
       <nav aria-label="主导航">${pages.map(([to,label,i])=>html`<a class=${klass(to===current)}
@@ -43,7 +48,7 @@ function shell(db,path){
 }
 function about(db){
   return html`<section class="about">
-    <div class="about-brand">${pic(db.common.brand,'','logo')}<h1>DaveBot Archives</h1><p>世界计划国服活动档案</p></div>
+    <div class="about-brand"><img class="logo" src=${logoURL(db)} alt=""><h1>DaveBot Archives</h1><p>世界计划国服活动档案</p></div>
     <article class="panel glass prose">
       <h2>收录范围</h2>
       <p>收录国服公测以来已结束的剧情活动，共 ${db.events.length} 期。页面的 # 编号对应国服活动 ID，按实际开榜时间排序。所有时间均为北京时间。</p>
@@ -64,6 +69,12 @@ async function start(){
   const font=new FontFace('Sekai','url('+file(db.common.font)+')',{weight:'700 950',display:'swap'});
   document.fonts.add(font);
   font.load().catch(()=>{});
+  observeChristmas(active=>{
+    document.documentElement.toggleAttribute('data-christmas',active);
+    const url=logoURL(db);
+    document.querySelector('link[rel=icon]').href=url;
+    document.querySelectorAll('img.logo').forEach(img=>{img.src=url});
+  });
   app.replaceChildren();render(shell(db,path),app);
   render(themeMenu(),document.getElementById('themer'));
   function dismiss(){const el=document.querySelector('.appearance');if(el)el.open=false}

@@ -15,6 +15,7 @@ await mkdir(out,{recursive:true});
 const {db,indexURL,index,total}=await stage(data,out,{cache:resolve('.cache/media')});
 const result=await build({
   entryPoints:{main:'src/main.js',styles:'src/styles.css'},outdir:join(out,'app'),bundle:true,format:'esm',
+  loader:{'.webp':'file'},assetNames:'[name]-[hash]',publicPath:'/app/',
   splitting:true,entryNames:'[name]-[hash]',chunkNames:'part-[hash]',target:['safari16','chrome110','firefox115'],
   plugins:[themePlugin],metafile:true,minify:true,legalComments:'eof',charset:'utf8',logLevel:'warning'
 });

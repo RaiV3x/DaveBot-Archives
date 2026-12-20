@@ -100,7 +100,7 @@ function plot(ctx,svg,box) {
 
 // The layout clone retains each slot's size, even if its screen canvas has
 // never been created. Page visibility and lazy loading do not affect the PNG.
-export async function paintArt(ctx,article){
+export async function paintArt(ctx,article,hat){
   const base=article.getBoundingClientRect();
   const box=node=>{
     const {left,top,width,height}=node.getBoundingClientRect();
@@ -145,6 +145,15 @@ export async function paintArt(ctx,article){
       draw(mask.canvas,img);
     }
     for(const img of article.querySelectorAll('.rank-frame'))draw(img);
+    // The caps get their coordinates from the very same CSS slots as the screen.
+    if(hat)for(const cap of article.querySelectorAll('.face-atlas.ready~.portrait-cap')){
+      const {x,y,width,height}=box(cap);
+      ctx.save();
+      ctx.translate(x+width,y);
+      ctx.scale(-1,1);
+      ctx.drawImage(hat,0,0,width,height);
+      ctx.restore();
+    }
     for(const svg of article.querySelectorAll('.plot svg'))plot(ctx,svg,box);
   }finally{
     for(const c of [row?.canvas,tinted,mask?.canvas])if(c)c.width=c.height=0;

@@ -20,7 +20,7 @@ export function face(row,eager=false) {
   return keyed(row.face,html`<span class="face" aria-label=${row.name}>
     <img class="face-atlas" src=${file(row.face)} alt="" width="784" height="116"
       loading=${eager?'eager':'lazy'} decoding="async" @load=${loaded} @error=${failed}>
-    <span class="name-mask"></span>${alt}
+    <span class="name-mask"></span><span class="portrait-cap" aria-hidden="true"></span>${alt}
   </span>`);
 }
 export function standing(db,row,eager=false) {

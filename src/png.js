@@ -32,6 +32,7 @@ function mountExport(article,width,expanded){
     else{
       const doc=holder.contentDocument;
       doc.documentElement.lang=document.documentElement.lang;
+      doc.documentElement.toggleAttribute('data-christmas',document.documentElement.hasAttribute('data-christmas'));
       if(document.documentElement.dataset.theme)doc.documentElement.dataset.theme=document.documentElement.dataset.theme;
       const styles=doc.createElement('style');
       styles.textContent=[...document.styleSheets].filter(sheet=>sheet.href&&new URL(sheet.href).origin===location.origin)
@@ -80,9 +81,19 @@ async function prepareImage(img){
     img.remove();
   }
 }
-async function snapshot(article){
+async function decoration(url){
+  if(!url)return null;
+  const img=new Image();
+  img.src=url;
+  // A failed ornament should never prevent a report from being saved.
+  try{await decodeImage(img);return img}catch{return null}
+}
+async function snapshot(article,holiday){
   const imgs=[...article.querySelectorAll('img')];
-  await Promise.all([article.ownerDocument.fonts.ready,...imgs.map(prepareImage)]);
+  const [hat,pot]=await Promise.all([
+    decoration(holiday?.hat),decoration(holiday?.pot),
+    article.ownerDocument.fonts.ready,...imgs.map(prepareImage)
+  ]);
   await prepareBackdrop(article);
   const {width,height}=article.getBoundingClientRect();
   const {w,h,scale}=exportSize(width,height,navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches);
@@ -94,7 +105,7 @@ async function snapshot(article){
     width:w,height:h,scrollX:0,scrollY:0,imageSmoothingQuality:'high',
     ignoreElements:el=>el.id==='app'||el.id==='notices',
     onclone:(_,copy)=>{
-      for(const n of copy.querySelectorAll('.rank-art,.rank-frame,.rank-art~.place,.rank-art~.score,.face-atlas,.name-mask,.plot svg'))
+      for(const n of copy.querySelectorAll('.rank-art,.rank-frame,.rank-art~.place,.rank-art~.score,.face-atlas,.name-mask,.portrait-cap,.plot svg'))
         n.style.visibility='hidden';
     }
   });
@@ -103,20 +114,21 @@ async function snapshot(article){
     if(!ctx)throw Error('绘图空间不足');
     ctx.setTransform(scale,0,0,scale,edge*scale,edge*scale);
     ctx.imageSmoothingQuality='high';
-    await paintArt(ctx,article);
+    await paintArt(ctx,article,hat);
     ctx.setTransform(scale,0,0,scale,0,0);
-    paintCredit(ctx,root,w-edge,h-edge,w-2*edge);
+    if(pot)ctx.drawImage(pot,edge,h-edge-34,44,33);
+    paintCredit(ctx,root,w-edge,h-edge,w-2*edge-(pot?50:0));
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
     if(!blob)throw Error('导出尺寸超出浏览器支持范围');
     return blob;
   }finally{canvas.width=canvas.height=0}
 }
 
-export async function downloadPNG(node,name){
+export async function downloadPNG(node,name,holiday){
   if(!node)throw Error('没有导出区域');
   const {article,holder}=layout(node);
   try{
-    const blob=await snapshot(article);
+    const blob=await snapshot(article,holiday);
     const a=document.createElement('a');
     const url=URL.createObjectURL(blob);
     a.href=url;a.download='DaveBot-'+name.replace(/[\\/:*?"<>|]+/g,'-')+'.png';a.click();
