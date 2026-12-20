@@ -1,5 +1,5 @@
 import winterCap from './art/christmas-hat.webp';
-import winterPot from './art/christmas-pot.webp';
+import winterLogo from './art/christmas-dave.webp';
 import {html,svg,nothing,render} from 'lit-html';
 import {unsafeSVG} from 'lit-html/directives/unsafe-svg.js';
 import {
@@ -113,7 +113,7 @@ export function tools(name,selector='#capture',download=true){
     try{
       const {downloadPNG}=await import('./png.js');
       const holiday=document.documentElement.hasAttribute('data-christmas');
-      await downloadPNG(node,name,holiday?{hat:winterCap,pot:winterPot}:null);
+      await downloadPNG(node,name,holiday?{hat:winterCap,logo:winterLogo}:null);
       toast('已导出 PNG');
     }catch(err){console.error(err);toast('长图生成失败，请稍后重试')}
     finally{exporting=btn.disabled=false;btn.removeAttribute('aria-busy')}

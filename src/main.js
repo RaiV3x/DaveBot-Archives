@@ -1,6 +1,6 @@
 import {html,render,icon,button,empty,file,fetchJSON,klass,nothing,stamp} from './ui.js';
 import {observeChristmas} from './christmas.js';
-import winterLogo from './art/christmas-pot.webp';
+import winterLogo from './art/christmas-dave.webp';
 import {gallery} from './gallery.js';
 import {eventPage} from './event.js';
 import {searchPage,profilePage,recordPage} from './players.js';

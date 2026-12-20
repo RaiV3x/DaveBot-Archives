@@ -90,8 +90,8 @@ async function decoration(url){
 }
 async function snapshot(article,holiday){
   const imgs=[...article.querySelectorAll('img')];
-  const [hat,pot]=await Promise.all([
-    decoration(holiday?.hat),decoration(holiday?.pot),
+  const [hat,logo]=await Promise.all([
+    decoration(holiday?.hat),decoration(holiday?.logo),
     article.ownerDocument.fonts.ready,...imgs.map(prepareImage)
   ]);
   await prepareBackdrop(article);
@@ -116,8 +116,8 @@ async function snapshot(article,holiday){
     ctx.imageSmoothingQuality='high';
     await paintArt(ctx,article,hat);
     ctx.setTransform(scale,0,0,scale,0,0);
-    if(pot)ctx.drawImage(pot,edge,h-edge-34,44,33);
-    paintCredit(ctx,root,w-edge,h-edge,w-2*edge-(pot?50:0));
+    if(logo)ctx.drawImage(logo,edge,h-edge-37,37,37);
+    paintCredit(ctx,root,w-edge,h-edge,w-2*edge-(logo?44:0));
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
     if(!blob)throw Error('导出尺寸超出浏览器支持范围');
     return blob;
